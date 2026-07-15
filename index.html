@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘의 정보 수업은 어디서? 🖥️</title>
+    <!-- 구글 나눔스퀘어 네오 폰트 적용 -->
+    <link href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square-neo.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f7f9fc;
+            --primary-color: #a8dadc;
+            --secondary-color: #ffb7b2;
+            --accent-color: #b5e2fa;
+            --text-dark: #2f3e46;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'NanumSquareNeo', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(168, 218, 220, 0.3);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            min-height: 80vh;
+        }
+
+        /* 헤더 스타일 */
+        header {
+            background: linear-gradient(135deg, #e8f5e9, #e0f2f1);
+            padding: 25px 20px;
+            text-align: center;
+            position: relative;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            color: #2e7d32;
+            margin-bottom: 5px;
+            font-weight: 800;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .admin-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .admin-btn:hover {
+            transform: rotate(45deg);
+        }
+
+        /* 메인 콘텐츠 영역 */
+        main {
+            padding: 20px;
+            flex: 1;
+        }
+
+        /* 학생 화면: 시간표 카드 */
+        .schedule-card {
+            background: #ffffff;
+            border: 3px solid #eef1f6;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+        }
+
+        .schedule-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .class-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .class-badge {
+            background-color: var(--secondary-color);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            width: fit-content;
+        }
+
+        .time-info {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #4a5568;
+        }
+
+        .location-display {
+            background-color: var(--accent-color);
+            padding: 12px 20px;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #2b6cb0;
+            text-align: center;
+            min-width: 120px;
+            box-shadow: inset 0 -3px 0 rgba(0,0,0,0.1);
+        }
+
+        /* 관리자 모달창 스타일 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 15px;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 440px;
+            border-radius: 25px;
+            padding: 25px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .modal-header h2 {
+            font-size: 1.3rem;
+            color: var(--text-dark);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* 입력 폼 스타일 */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #4a5568;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+            background-color: #fff;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary-color);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary:hover {
+            background-color: #8ecae6;
+        }
+
+        /* 관리자 관리 리스트 */
+        .manage-section {
+            margin-top: 20px;
+            border-top: 2px dashed #e2e8f0;
+            padding-top: 15px;
+        }
+
+        .manage-section h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            color: #718096;
+        }
+
+        .item-list {
+            list-style: none;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .item-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: #f7fafc;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .delete-item-btn {
+            background: #ff8b94;
+            color: white;
+            border: none;
+            padding: 2px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        /* 빈 상태 안내 */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #a0aec0;
+        }
+
+        .empty-state span {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- 헤더 영역 -->
+        <header>
+            <button class="admin-btn" id="openAdminBtn" title="관리자 설정">⚙️</button>
+            <h1 id="todayDate">오늘의 정보 교실</h1>
+            <p>우리 반 수업 장소를 확인하고 이동해 주세요!</p>
+        </header>
+
+        <!-- 메인 시간표 영역 (아이들이 보는 화면) -->
+        <main id="scheduleContainer">
+            <!-- 자바스크립트로 일정이 여기에 꽂힙니다. -->
+        </main>
+    </div>
+
+    <!-- 관리자 모달창 -->
+    <div class="modal" id="adminModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ 관리자 설정 (교사용)</h2>
+                <button class="close-btn" id="closeAdminBtn">×</button>
+            </div>
+
+            <!-- 1. 교실 관리 (추가/삭제) -->
+            <div class="form-group">
+                <label>📍 교실 추가</label>
+                <div style="display: flex; gap: 5px;">
+                    <input type="text" id="newRoomInput" placeholder="예: 아이디어랩실">
+                    <button class="btn btn-primary" id="addRoomBtn" style="width: auto; margin: 0; white-space: nowrap;">추가</button>
+                </div>
+            </div>
+
+            <div class="manage-section">
+                <h3>등록된 교실 목록</h3>
+                <ul class="item-list" id="roomList">
+                    <!-- 등록된 교실 목록 -->
+                </ul>
+            </div>
+
+            <!-- 2. 수업 일정 등록 -->
+            <div class="manage-section" style="margin-top: 15px; border: none; padding: 0;">
+                <h3 style="color: var(--text-dark); font-size: 1.1rem; border-top: 2px solid #f0f0f0; padding-top: 15px; margin-top: 10px;">📅 일정 등록하기</h3>
+                
+                <!-- 텍스트 입력창에서 셀렉트 박스(드롭다운)로 변경되었습니다! -->
+                <div class="form-group">
+                    <label for="classGradeSelect">대상 학급</label>
+                    <select id="classGradeSelect">
+                        <!-- 자바스크립트로 1학년 1반부터 15반까지 자동 생성됩니다. -->
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="classPeriod">교시</label>
+                    <select id="classPeriod">
+                        <option value="1교시">1교시</option>
+                        <option value="2교시">2교시</option>
+                        <option value="3교시">3교시</option>
+                        <option value="4교시">4교시</option>
+                        <option value="5교시">5교시</option>
+                        <option value="6교시">6교시</option>
+                        <option value="7교시">7교시</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="selectRoom">진행할 교실</label>
+                    <select id="selectRoom">
+                        <!-- 추가된 교실 목록이 여기 들어갑니다. -->
+                    </select>
+                </div>
+
+                <button class="btn btn-primary" id="saveScheduleBtn">일정 등록하기</button>
+            </div>
+
+            <!-- 3. 등록된 일정 삭제 관리 -->
+            <div class="manage-section">
+                <h3>오늘 등록된 일정 관리</h3>
+                <ul class="item-list" id="adminScheduleList">
+                    <!-- 등록된 수업 일정 목록 -->
+                </ul>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // 초기 데이터 세팅 (기본 교실 3개)
+        let rooms = JSON.parse(localStorage.getItem('rooms')) || ['교실', '컴퓨터실', '아이디어랩실'];
+        let schedules = JSON.parse(localStorage.getItem('schedules')) || [];
+
+        // DOM 요소 가져오기
+        const openAdminBtn = document.getElementById('openAdminBtn');
+        const closeAdminBtn = document.getElementById('closeAdminBtn');
+        const adminModal = document.getElementById('adminModal');
+        const todayDateEl = document.getElementById('todayDate');
+        const scheduleContainer = document.getElementById('scheduleContainer');
+
+        const newRoomInput = document.getElementById('newRoomInput');
+        const addRoomBtn = document.getElementById('addRoomBtn');
+        const roomListEl = document.getElementById('roomList');
+        const selectRoomEl = document.getElementById('selectRoom');
+
+        // 변경된 대상 학급 select 박스 가져오기
+        const classGradeSelect = document.getElementById('classGradeSelect');
+        const classPeriodSelect = document.getElementById('classPeriod');
+        const saveScheduleBtn = document.getElementById('saveScheduleBtn');
+        const adminScheduleListEl = document.getElementById('adminScheduleList');
+
+        // 날짜 표시하기
+        const today = new Date();
+        const formattedDate = `${today.getMonth() + 1}월 ${today.getDate()}일 정보 수업`;
+        todayDateEl.innerText = formattedDate;
+
+        // [추가된 기능] 1학년 1반부터 15반까지 드롭다운 항목 생성하기
+        function generateGradeOptions() {
+            classGradeSelect.innerHTML = '';
+            for(let i = 1; i <= 15; i++) {
+                const option = document.createElement('option');
+                option.value = `1학년 ${i}반`;
+                option.text = `1학년 ${i}반`;
+                classGradeSelect.appendChild(option);
+            }
+        }
+
+        // 모달 열고 닫기
+        openAdminBtn.addEventListener('click', () => {
+            adminModal.style.display = 'flex';
+            renderAdminPage();
+        });
+        closeAdminBtn.addEventListener('click', () => {
+            adminModal.style.display = 'none';
+            renderMainPage();
+        });
+
+        // 1. 교실 추가 함수
+        addRoomBtn.addEventListener('click', () => {
+            const roomName = newRoomInput.value.trim();
+            if(roomName === '') return alert('교실 이름을 입력해 주세요!');
+            if(rooms.includes(roomName)) return alert('이미 존재하는 교실입니다!');
+            
+            rooms.push(roomName);
+            saveData();
+            newRoomInput.value = '';
+            renderAdminPage();
+        });
+
+        // 교실 삭제 함수
+        window.deleteRoom = function(index) {
+            if(confirm(`'${rooms[index]}' 교실을 정말 삭제하시겠습니까?`)) {
+                rooms.splice(index, 1);
+                saveData();
+                renderAdminPage();
+            }
+        }
+
+        // 2. 일정 등록 함수 (이제 드롭다운 값에서 가져옵니다)
+        saveScheduleBtn.addEventListener('click', () => {
+            const grade = classGradeSelect.value; // 드롭다운 값 선택
+            const period = classPeriodSelect.value;
+            const room = selectRoomEl.value;
+
+            if(!grade) return alert('학급(반)을 선택해 주세요!');
+            if(!room) return alert('지정할 교실을 선택해 주세요!');
+
+            // 이미 같은 교시에 등록된 수업이 있는지 체크
+            const dupIndex = schedules.findIndex(s => s.period === period);
+            if(dupIndex > -1) {
+                if(!confirm(`${period}에 이미 등록된 수업이 있습니다. 덮어쓰시겠습니까?`)) {
+                    return;
+                }
+                schedules.splice(dupIndex, 1); // 기존 일정 제거
+            }
+
+            schedules.push({ grade, period, room });
+            // 교시 순서대로 정렬
+            schedules.sort((a, b) => a.period.localeCompare(b.period));
+
+            saveData();
+            renderAdminPage();
+            alert('일정이 등록되었습니다!');
+        });
+
+        // 일정 삭제 함수
+        window.deleteSchedule = function(index) {
+            if(confirm('이 일정을 정말 삭제하시겠습니까?')) {
+                schedules.splice(index, 1);
+                saveData();
+                renderAdminPage();
+            }
+        }
+
+        // 데이터 저장
+        function saveData() {
+            localStorage.setItem('rooms', JSON.stringify(rooms));
+            localStorage.setItem('schedules', JSON.stringify(schedules));
+        }
+
+        // 3. 메인 학생 화면 렌더링
+        function renderMainPage() {
+            scheduleContainer.innerHTML = '';
+            
+            if(schedules.length === 0) {
+                scheduleContainer.innerHTML = `
+                    <div class="empty-state">
+                        <span>💡</span>
+                        오늘 등록된 정보 수업이 없습니다.<br>선생님은 우측 상단 ⚙️ 아이콘을 눌러 일정을 등록해 주세요!
+                    </div>
+                `;
+                return;
+            }
+
+            schedules.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'schedule-card';
+                card.innerHTML = `
+                    <div class="class-info">
+                        <span class="class-badge">${item.grade}</span>
+                        <span class="time-info">${item.period}</span>
+                    </div>
+                    <div class="location-display">
+                        📍 ${item.room}
+                    </div>
+                `;
+                scheduleContainer.appendChild(card);
+            });
+        }
+
+        // 4. 관리자 화면 데이터 렌더링
+        function renderAdminPage() {
+            // 교실 목록 렌더링
+            roomListEl.innerHTML = '';
+            selectRoomEl.innerHTML = '';
+            rooms.forEach((room, index) => {
+                // 관리자 페이지 리스트
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span>${room}</span>
+                    <button class="delete-item-btn" onclick="deleteRoom(${index})">삭제</button>
+                `;
+                roomListEl.appendChild(li);
+
+                // 일정 등록 셀렉트 박스 옵션 채우기
+                const option = document.createElement('option');
+                option.value = room;
+                option.text = room;
+                selectRoomEl.appendChild(option);
+            });
+
+            // 일정 관리 리스트 렌더링
+            adminScheduleListEl.innerHTML = '';
+            schedules.forEach((sche, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span><strong>[${sche.period}]</strong> ${sche.grade} -> ${sche.room}</span>
+                    <button class="delete-item-btn" onclick="deleteSchedule(${index})">삭제</button>
+                `;
+                adminScheduleListEl.appendChild(li);
+            });
+        }
+
+        // 최초 실행
+        generateGradeOptions(); // 학반 목록 생성
+        renderMainPage();
+    </script>
+</body>
+</html>
